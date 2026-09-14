@@ -2,180 +2,93 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SINS (Spinal Instability Neoplastic Score) 計算ツール</title>
   <style>
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      max-width: 680px;
-      margin: 24px auto;
-      padding: 0 16px;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
       color: #2d3748;
       background-color: #f7fafc;
+      font-size: 17px;
     }
     h1 {
-      font-size: 1.35rem;
-      border-bottom: 2px solid #3182ce;
-      padding-bottom: 8px;
-      margin-bottom: 16px;
+      font-size: 1.55rem;
+      line-height: 1.3;
+      border-bottom: 3px solid #3182ce;
+      padding-bottom: 10px;
+      margin: 4px 0 18px;
       color: #1a365d;
     }
     .card {
       background: #ffffff;
-      border-radius: 8px;
-      padding: 16px 20px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.10);
     }
     .field-label {
-      font-weight: 600;
-      font-size: 0.95rem;
-      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      line-height: 1.4;
+      margin-bottom: 10px;
       display: block;
     }
     select {
       width: 100%;
-      padding: 8px 10px;
-      font-size: 0.95rem;
-      border: 1px solid #cbd5e0;
-      border-radius: 6px;
+      min-height: 52px;
+      padding: 12px 38px 12px 12px;
+      font-size: 1rem;
+      line-height: 1.35;
+      border: 2px solid #cbd5e0;
+      border-radius: 9px;
       background-color: #fff;
+      color: #2d3748;
       outline: none;
     }
-    select:focus {
-      border-color: #3182ce;
-    }
+    select:focus { border-color: #3182ce; }
     .result-box {
       margin-top: 20px;
-      padding: 18px;
-      border-radius: 8px;
+      padding: 22px 16px;
+      border-radius: 12px;
       text-align: center;
       background-color: #edf2f7;
-      transition: background-color 0.2s ease;
+      transition: background-color .2s ease;
     }
-    .score-display {
-      font-size: 1.8rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .category-display {
-      font-size: 1.1rem;
-      font-weight: 600;
-    }
-    .clinical-rec {
-      font-size: 0.9rem;
-      margin-top: 6px;
-      color: #4a5568;
-    }
-    /* 判定別の配色 */
+    .score-display { font-size: 2.25rem; font-weight: 800; margin-bottom: 8px; }
+    .category-display { font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+    .clinical-rec { font-size: 1rem; line-height: 1.55; margin-top: 8px; color: #4a5568; }
     .stable { background-color: #c6f6d5; color: #22543d; }
     .indeterminate { background-color: #feebc8; color: #744210; }
     .unstable { background-color: #fed7d7; color: #742a2a; }
+
+    @media (max-width: 600px) {
+      body { width: 100%; padding: 12px 10px calc(24px + env(safe-area-inset-bottom)); font-size: 18px; }
+      h1 { font-size: 1.45rem; margin-bottom: 14px; }
+      .card { padding: 16px 14px; margin-bottom: 11px; border-radius: 11px; }
+      .field-label { font-size: 1.08rem; margin-bottom: 9px; }
+      select { min-height: 56px; font-size: 16px; padding: 13px 36px 13px 11px; }
+      .result-box { margin-top: 14px; padding: 20px 12px; }
+      .score-display { font-size: 2.35rem; }
+      .category-display { font-size: 1.2rem; }
+      .clinical-rec { font-size: 1rem; }
+    }
   </style>
 </head>
 <body>
-
-  <h1>SINS (Spinal Instability Neoplastic Score) 計算ツール</h1>
-
-  <div class="card">
-    <label class="field-label" for="location">1. 病変の部位 (Location)</label>
-    <select id="location" onchange="calculateSINS()">
-      <option value="3">移行部 (Junctional: 後頭骨-C2, C7-T2, T11-L1, L5-S1) [+3]</option>
-      <option value="2">可動椎 (Mobile spine: C3-C6, L2-L4) [+2]</option>
-      <option value="1">半剛性椎 (Semi-rigid: T3-T10) [+1]</option>
-      <option value="0">剛性部 (Rigid: S2-S5) [+0]</option>
-    </select>
-  </div>
-
-  <div class="card">
-    <label class="field-label" for="pain">2. 疼痛の性状 (Pain)</label>
-    <select id="pain" onchange="calculateSINS()">
-      <option value="3">荷重時痛あり / 体動・起立で増悪する機械的疼痛 [+3]</option>
-      <option value="1">安静時痛のみ / 非機械的疼痛 [+1]</option>
-      <option value="0">疼痛なし [+0]</option>
-    </select>
-  </div>
-
-  <div class="card">
-    <label class="field-label" for="boneLesion">3. 骨病変の性状 (Bone lesion)</label>
-    <select id="boneLesion" onchange="calculateSINS()">
-      <option value="2">溶骨性 (Lytic) [+2]</option>
-      <option value="1">混合性 (Mixed) [+1]</option>
-      <option value="0">造骨性 (Blastic) [+0]</option>
-    </select>
-  </div>
-
-  <div class="card">
-    <label class="field-label" for="alignment">4. 脊柱アライメント異常 (Radiographic spinal alignment)</label>
-    <select id="alignment" onchange="calculateSINS()">
-      <option value="4">変形あり (後彎 / 側彎変形、すべり・亜脱臼) [+4]</option>
-      <option value="2">変形なし（正常アライメント） [+0]</option>
-    </select>
-  </div>
-
-  <div class="card">
-    <label class="field-label" for="collapse">5. 椎体圧潰の程度 (Vertebral body collapse)</label>
-    <select id="collapse" onchange="calculateSINS()">
-      <option value="3">> 50% 圧潰 [+3]</option>
-      <option value="2">< 50% 圧潰 [+2]</option>
-      <option value="1">圧潰なし（病変による骨融解が椎体の > 50% を占める） [+1]</option>
-      <option value="0">圧潰なし（病変が椎体の 50% 以下） [+0]</option>
-    </select>
-  </div>
-
-  <div class="card">
-    <label class="field-label" for="posterolateral">6. 後方要素の障害 (Posterolateral involvement)</label>
-    <select id="posterolateral" onchange="calculateSINS()">
-      <option value="3">両側性 (両側の椎弓根・小関節突起・椎弓等の病変) [+3]</option>
-      <option value="1">一側性 (片側の椎弓根・小関節突起・椎弓等の病変) [+1]</option>
-      <option value="0">病変なし [+0]</option>
-    </select>
-  </div>
-
-  <div id="resultBox" class="result-box">
-    <div id="scoreDisplay" class="score-display">スコア: -- / 18</div>
-    <div id="categoryDisplay" class="category-display"></div>
-    <div id="recommendationDisplay" class="clinical-rec"></div>
-  </div>
-
-  <script>
-    function calculateSINS() {
-      const loc = parseInt(document.getElementById('location').value, 10);
-      const pain = parseInt(document.getElementById('pain').value, 10);
-      const bone = parseInt(document.getElementById('boneLesion').value, 10);
-      const align = parseInt(document.getElementById('alignment').value, 10);
-      const col = parseInt(document.getElementById('collapse').value, 10);
-      const post = parseInt(document.getElementById('posterolateral').value, 10);
-
-      // アライメントの補正（変形なしは0点）
-      const alignScore = (align === 4) ? 4 : 0;
-      const totalScore = loc + pain + bone + alignScore + col + post;
-
-      const scoreDisplay = document.getElementById('scoreDisplay');
-      const categoryDisplay = document.getElementById('categoryDisplay');
-      const recDisplay = document.getElementById('recommendationDisplay');
-      const resultBox = document.getElementById('resultBox');
-
-      scoreDisplay.innerText = `スコア: ${totalScore} / 18点`;
-
-      resultBox.classList.remove('stable', 'indeterminate', 'unstable');
-
-      if (totalScore >= 0 && totalScore <= 6) {
-        resultBox.classList.add('stable');
-        categoryDisplay.innerText = "安定 (Stable)";
-        recDisplay.innerText = "外科的介入は基本的に不要（放射線治療・薬物療法などを考慮）";
-      } else if (totalScore >= 7 && totalScore <= 12) {
-        resultBox.classList.add('indeterminate');
-        categoryDisplay.innerText = "潜在的不安定性 / 判定保留 (Potentially unstable / Indeterminate)";
-        recDisplay.innerText = "脊椎外科専門医へのコンサルテーションを推奨";
-      } else {
-        resultBox.classList.add('unstable');
-        categoryDisplay.innerText = "不安定 (Unstable)";
-        recDisplay.innerText = "外科的安定化（固定術・除圧固定術など）の適応を強く考慮";
-      }
-    }
-
-    // 初期表示時に一度計算
-    calculateSINS();
-  </script>
-</body>
-</html>
+<h1>SINS (Spinal Instability Neoplastic Score) 計算ツール</h1>
+<div class="card"><label class="field-label" for="location">1. 病変の部位 (Location)</label><select id="location" onchange="calculateSINS()"><option value="3">移行部 (Junctional: 後頭骨-C2, C7-T2, T11-L1, L5-S1) [+3]</option><option value="2">可動椎 (Mobile spine: C3-C6, L2-L4) [+2]</option><option value="1">半剛性椎 (Semi-rigid: T3-T10) [+1]</option><option value="0">剛性部 (Rigid: S2-S5) [+0]</option></select></div>
+<div class="card"><label class="field-label" for="pain">2. 疼痛の性状 (Pain)</label><select id="pain" onchange="calculateSINS()"><option value="3">荷重時痛あり / 体動・起立で増悪する機械的疼痛 [+3]</option><option value="1">安静時痛のみ / 非機械的疼痛 [+1]</option><option value="0">疼痛なし [+0]</option></select></div>
+<div class="card"><label class="field-label" for="boneLesion">3. 骨病変の性状 (Bone lesion)</label><select id="boneLesion" onchange="calculateSINS()"><option value="2">溶骨性 (Lytic) [+2]</option><option value="1">混合性 (Mixed) [+1]</option><option value="0">造骨性 (Blastic) [+0]</option></select></div>
+<div class="card"><label class="field-label" for="alignment">4. 脊柱アライメント異常 (Radiographic spinal alignment)</label><select id="alignment" onchange="calculateSINS()"><option value="4">変形あり (後彎 / 側彎変形、すべり・亜脱臼) [+4]</option><option value="2">変形なし（正常アライメント） [+0]</option></select></div>
+<div class="card"><label class="field-label" for="collapse">5. 椎体圧潰の程度 (Vertebral body collapse)</label><select id="collapse" onchange="calculateSINS()"><option value="3">&gt; 50% 圧潰 [+3]</option><option value="2">&lt; 50% 圧潰 [+2]</option><option value="1">圧潰なし（病変による骨融解が椎体の &gt; 50% を占める） [+1]</option><option value="0">圧潰なし（病変が椎体の 50% 以下） [+0]</option></select></div>
+<div class="card"><label class="field-label" for="posterolateral">6. 後方要素の障害 (Posterolateral involvement)</label><select id="posterolateral" onchange="calculateSINS()"><option value="3">両側性 (両側の椎弓根・小関節突起・椎弓等の病変) [+3]</option><option value="1">一側性 (片側の椎弓根・小関節突起・椎弓等の病変) [+1]</option><option value="0">病変なし [+0]</option></select></div>
+<div id="resultBox" class="result-box"><div id="scoreDisplay" class="score-display">スコア: -- / 18</div><div id="categoryDisplay" class="category-display"></div><div id="recommendationDisplay" class="clinical-rec"></div></div>
+<script>
+function calculateSINS(){const loc=parseInt(document.getElementById('location').value,10),pain=parseInt(document.getElementById('pain').value,10),bone=parseInt(document.getElementById('boneLesion').value,10),align=parseInt(document.getElementById('alignment').value,10),col=parseInt(document.getElementById('collapse').value,10),post=parseInt(document.getElementById('posterolateral').value,10);const alignScore=(align===4)?4:0,totalScore=loc+pain+bone+alignScore+col+post;const scoreDisplay=document.getElementById('scoreDisplay'),categoryDisplay=document.getElementById('categoryDisplay'),recDisplay=document.getElementById('recommendationDisplay'),resultBox=document.getElementById('resultBox');scoreDisplay.innerText=`スコア: ${totalScore} / 18点`;resultBox.classList.remove('stable','indeterminate','unstable');if(totalScore>=0&&totalScore<=6){resultBox.classList.add('stable');categoryDisplay.innerText='安定 (Stable)';recDisplay.innerText='外科的介入は基本的に不要（放射線治療・薬物療法などを考慮）'}else if(totalScore>=7&&totalScore<=12){resultBox.classList.add('indeterminate');categoryDisplay.innerText='潜在的不安定性 / 判定保留 (Potentially unstable / Indeterminate)';recDisplay.innerText='脊椎外科専門医へのコンサルテーションを推奨'}else{resultBox.classList.add('unstable');categoryDisplay.innerText='不安定 (Unstable)';recDisplay.innerText='外科的安定化（固定術・除圧固定術など）の適応を強く考慮'}}calculateSINS();
+</script>
+</body></html>
