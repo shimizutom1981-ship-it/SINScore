@@ -77,18 +77,77 @@
       .category-display { font-size: 1.2rem; }
       .clinical-rec { font-size: 1rem; }
     }
+    .protocol { margin-top: 14px; border-left: 5px solid #2462a1; line-height: 1.6; }
+    .protocol h2 { margin: 0; font-size: 1.15rem; color: #184779; }
+    .protocol p { margin: 8px 0 0; }
+    .protocol ul { padding-left: 1.3em; margin: 8px 0; }
+    .note { color: #49596d; font-size: 1rem; }
+    .urgent { color: #902424; font-size: 1rem; line-height: 1.55; }
+    #scoreDisplay { font-size: clamp(1.4rem, 7vw, 2.25rem); }
   </style>
 </head>
 <body>
 <h1>SINS (Spinal Instability Neoplastic Score) 計算ツール</h1>
-<div class="card"><label class="field-label" for="location">1. 病変の部位 (Location)</label><select id="location" onchange="calculateSINS()"><option value="3">移行部 (Junctional: 後頭骨-C2, C7-T2, T11-L1, L5-S1) [+3]</option><option value="2">可動椎 (Mobile spine: C3-C6, L2-L4) [+2]</option><option value="1">半剛性椎 (Semi-rigid: T3-T10) [+1]</option><option value="0">剛性部 (Rigid: S2-S5) [+0]</option></select></div>
-<div class="card"><label class="field-label" for="pain">2. 疼痛の性状 (Pain)</label><select id="pain" onchange="calculateSINS()"><option value="3">荷重時痛あり / 体動・起立で増悪する機械的疼痛 [+3]</option><option value="1">安静時痛のみ / 非機械的疼痛 [+1]</option><option value="0">疼痛なし [+0]</option></select></div>
-<div class="card"><label class="field-label" for="boneLesion">3. 骨病変の性状 (Bone lesion)</label><select id="boneLesion" onchange="calculateSINS()"><option value="2">溶骨性 (Lytic) [+2]</option><option value="1">混合性 (Mixed) [+1]</option><option value="0">造骨性 (Blastic) [+0]</option></select></div>
-<div class="card"><label class="field-label" for="alignment">4. 脊柱アライメント異常 (Radiographic spinal alignment)</label><select id="alignment" onchange="calculateSINS()"><option value="4">変形あり (後彎 / 側彎変形、すべり・亜脱臼) [+4]</option><option value="2">変形なし（正常アライメント） [+0]</option></select></div>
-<div class="card"><label class="field-label" for="collapse">5. 椎体圧潰の程度 (Vertebral body collapse)</label><select id="collapse" onchange="calculateSINS()"><option value="3">&gt; 50% 圧潰 [+3]</option><option value="2">&lt; 50% 圧潰 [+2]</option><option value="1">圧潰なし（病変による骨融解が椎体の &gt; 50% を占める） [+1]</option><option value="0">圧潰なし（病変が椎体の 50% 以下） [+0]</option></select></div>
-<div class="card"><label class="field-label" for="posterolateral">6. 後方要素の障害 (Posterolateral involvement)</label><select id="posterolateral" onchange="calculateSINS()"><option value="3">両側性 (両側の椎弓根・小関節突起・椎弓等の病変) [+3]</option><option value="1">一側性 (片側の椎弓根・小関節突起・椎弓等の病変) [+1]</option><option value="0">病変なし [+0]</option></select></div>
-<div id="resultBox" class="result-box"><div id="scoreDisplay" class="score-display">スコア: -- / 18</div><div id="categoryDisplay" class="category-display"></div><div id="recommendationDisplay" class="clinical-rec"></div></div>
+<p class="urgent"><strong>点数を待たず脊椎担当へ直ちに連絡</strong><br>新たな脱力、歩行悪化、排尿・排便障害などがある場合は、採点より緊急評価を優先してください。</p>
+<p class="note">病変ごとに6項目を選択してください。院内では7点以上で装具装着とカンファレンスまたは脊椎外科への相談が必要です。</p>
+<div class="card"><label class="field-label" for="location">1. 病変の部位 (Location)</label><select id="location" onchange="calculateSINS()"><option value="" selected>選択してください</option><option value="3">移行部 (Junctional: 後頭骨-C2, C7-T2, T11-L1, L5-S1) [+3]</option><option value="2">可動椎 (Mobile spine: C3-C6, L2-L4) [+2]</option><option value="1">半剛性椎 (Semi-rigid: T3-T10) [+1]</option><option value="0">剛性部 (Rigid: S2-S5) [+0]</option></select></div>
+<div class="card"><label class="field-label" for="pain">2. 疼痛の性状 (Pain)</label><select id="pain" onchange="calculateSINS()"><option value="" selected>選択してください</option><option value="3">荷重時痛あり / 体動・起立で増悪する機械的疼痛 [+3]</option><option value="1">安静時痛のみ / 非機械的疼痛 [+1]</option><option value="0">疼痛なし [+0]</option></select></div>
+<div class="card"><label class="field-label" for="boneLesion">3. 骨病変の性状 (Bone lesion)</label><select id="boneLesion" onchange="calculateSINS()"><option value="" selected>選択してください</option><option value="2">溶骨性 (Lytic) [+2]</option><option value="1">混合性 (Mixed) [+1]</option><option value="0">造骨性 (Blastic) [+0]</option></select></div>
+<div class="card"><label class="field-label" for="alignment">4. 脊柱アライメント異常 (Radiographic spinal alignment)</label><select id="alignment" onchange="calculateSINS()"><option value="" selected>選択してください</option><option value="4">亜脱臼・すべり [+4]</option><option value="2">新たな後弯・側弯 [+2]</option><option value="0">変形なし（正常アライメント） [+0]</option></select></div>
+<div class="card"><label class="field-label" for="collapse">5. 椎体圧潰の程度 (Vertebral body collapse)</label><select id="collapse" onchange="calculateSINS()"><option value="" selected>選択してください</option><option value="3">&gt; 50% 圧潰 [+3]</option><option value="2">&lt; 50% 圧潰 [+2]</option><option value="1">圧潰なし（病変による骨融解が椎体の &gt; 50% を占める） [+1]</option><option value="0">圧潰なし（病変が椎体の 50% 以下） [+0]</option></select></div>
+<div class="card"><label class="field-label" for="posterolateral">6. 後方要素の障害 (Posterolateral involvement)</label><select id="posterolateral" onchange="calculateSINS()"><option value="" selected>選択してください</option><option value="3">両側性 (両側の椎弓根・小関節突起・椎弓等の病変) [+3]</option><option value="1">一側性 (片側の椎弓根・小関節突起・椎弓等の病変) [+1]</option><option value="0">病変なし [+0]</option></select></div>
+<div aria-live="polite" aria-atomic="true">
+  <div id="resultBox" class="result-box">
+    <div id="scoreDisplay" class="score-display">未入力</div>
+    <div id="categoryDisplay" class="category-display"></div>
+    <div id="recommendationDisplay" class="clinical-rec"></div>
+  </div>
+  <section id="protocol" class="card protocol" hidden>
+    <h2>院内ルール｜SINS 7点以上</h2>
+    <ul>
+      <li><strong>手術例を含めて装具を装着</strong><br>頸椎はカラー、胸腰椎はコルセットを使用します。</li>
+      <li><strong>カンファレンスでの検討または脊椎外科への相談が必須です。</strong></li>
+    </ul>
+    <p class="note">硬性・軟性、装着時間、安静度、離床時期は、疼痛・安定性・神経所見・術式を踏まえて専門チームが個別に決めます。</p>
+  </section>
+</div>
+<p class="urgent">SINSだけでは脊髄圧迫を除外できません。新たな神経症状があれば点数にかかわらず直ちに脊椎担当へ連絡してください。</p>
 <script>
-function calculateSINS(){const loc=parseInt(document.getElementById('location').value,10),pain=parseInt(document.getElementById('pain').value,10),bone=parseInt(document.getElementById('boneLesion').value,10),align=parseInt(document.getElementById('alignment').value,10),col=parseInt(document.getElementById('collapse').value,10),post=parseInt(document.getElementById('posterolateral').value,10);const alignScore=(align===4)?4:0,totalScore=loc+pain+bone+alignScore+col+post;const scoreDisplay=document.getElementById('scoreDisplay'),categoryDisplay=document.getElementById('categoryDisplay'),recDisplay=document.getElementById('recommendationDisplay'),resultBox=document.getElementById('resultBox');scoreDisplay.innerText=`スコア: ${totalScore} / 18点`;resultBox.classList.remove('stable','indeterminate','unstable');if(totalScore>=0&&totalScore<=6){resultBox.classList.add('stable');categoryDisplay.innerText='安定 (Stable)';recDisplay.innerText='外科的介入は基本的に不要（放射線治療・薬物療法などを考慮）'}else if(totalScore>=7&&totalScore<=12){resultBox.classList.add('indeterminate');categoryDisplay.innerText='潜在的不安定性 / 判定保留 (Potentially unstable / Indeterminate)';recDisplay.innerText='脊椎外科専門医へのコンサルテーションを推奨'}else{resultBox.classList.add('unstable');categoryDisplay.innerText='不安定 (Unstable)';recDisplay.innerText='外科的安定化（固定術・除圧固定術など）の適応を強く考慮'}}calculateSINS();
+function calculateSINS() {
+  const values = Array.from(document.querySelectorAll('select'), field => field.value);
+  const missing = values.filter(value => value === '').length;
+  const box = document.getElementById('resultBox');
+  const score = document.getElementById('scoreDisplay');
+  const category = document.getElementById('categoryDisplay');
+  const advice = document.getElementById('recommendationDisplay');
+  const protocol = document.getElementById('protocol');
+
+  box.className = 'result-box';
+  protocol.hidden = true;
+  category.textContent = '';
+  advice.textContent = '';
+  if (missing) {
+    score.textContent = '未選択 ' + missing + ' 項目';
+    return;
+  }
+
+  const total = values.reduce((sum, value) => sum + Number(value), 0);
+  score.textContent = 'SINS ' + total + ' / 18点';
+  protocol.hidden = total < 7;
+  if (total < 7) {
+    box.classList.add('stable');
+    category.textContent = '安定（0〜6点）';
+    advice.textContent = '院内の7点基準未満です。装具の要否や離床の可否は点数だけで判断しません。';
+  } else if (total <= 12) {
+    box.classList.add('indeterminate');
+    category.textContent = '潜在的不安定（7〜12点）';
+  } else {
+    box.classList.add('unstable');
+    category.textContent = '不安定（13〜18点）';
+    advice.textContent = '脊椎外科と速やかに固定術の適応を検討してください。';
+  }
+}
+calculateSINS();
+window.addEventListener('pageshow', calculateSINS);
 </script>
 </body></html>
